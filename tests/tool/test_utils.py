@@ -17,8 +17,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
-from spine_engine.utils.helpers import AppSettings
-from spine_items.tool.utils import find_last_output_files, get_julia_path_and_project, make_dir_if_necessary
+from spine_items.tool.utils import find_last_output_files, make_dir_if_necessary
 
 
 class TestFindLastOutputFiles(unittest.TestCase):
@@ -129,59 +128,6 @@ class TestFindLastOutputFiles(unittest.TestCase):
         data_file_new.touch()
         files = find_last_output_files(["data.dat"], self._temp_dir.name)
         self.assertEqual(files, {"data.dat": [str(data_file_new)]})
-
-
-class TestGetJuliaPathAndProject(unittest.TestCase):
-    def test_get_julia_path_and_project(self):
-        # Use Jupyter Console: False
-        exec_settings = {
-            "use_jupyter_console": False,
-            "executable": "path/to/julia",
-            "env": "",
-            "kernel_spec_name": "",
-            "project": "",
-        }
-        with mock.patch("spine_items.tool.utils.resolve_default_julia_executable") as mock_resolve_julia:
-            julia_args = get_julia_path_and_project(exec_settings)
-        self.assertEqual(len(julia_args), 1)
-        self.assertEqual(julia_args[0], "path/to/julia")
-        # Use Jupyter Console: False
-        exec_settings = {
-            "use_jupyter_console": False,
-            "executable": "/path/to/julia",
-            "env": "",
-            "kernel_spec_name": "",
-            "project": "/path/to/myjuliaproject",
-        }
-        julia_args = get_julia_path_and_project(exec_settings)
-        self.assertEqual(julia_args[0], "/path/to/julia")
-        self.assertEqual(julia_args[1], "--project=/path/to/myjuliaproject")
-        # Use Jupyter Console: True
-        exec_settings = {
-            "use_jupyter_console": True,
-            "executable": "",
-            "env": "",
-            "kernel_spec_name": "unknown_kernel",
-            "project": "",
-        }
-        julia_args = get_julia_path_and_project(exec_settings)
-        self.assertIsNone(julia_args)
-        # Use Jupyter Console: True
-        exec_settings = {
-            "use_jupyter_console": True,
-            "executable": "/path/to/nowhere",
-            "env": "conda",
-            "kernel_spec_name": "test_kernel",
-            "project": "/path/to/nonexistingprojectthatshouldnotbereturnedherebecausetheprojectisdefinedinkerneljson",
-        }
-        with mock.patch("spine_items.tool.utils.custom_find_kernel_specs") as mock_find_kernel_specs:
-            # Return a dict containing a path to a dummy kernel resource dir when find_kernel_specs is called
-            mock_find_kernel_specs.return_value = {"test_kernel": Path(__file__).parent / "dummy_julia_kernel"}
-            julia_args = get_julia_path_and_project(exec_settings)
-            mock_find_kernel_specs.assert_called_once()
-            self.assertEqual(len(julia_args), 2)
-            self.assertEqual(julia_args[0], "/path/to/somejulia")
-            self.assertEqual(julia_args[1], "--project=/path/to/someotherjuliaproject")
 
 
 class TestMakeDirIfNecessary:

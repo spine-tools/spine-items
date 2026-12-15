@@ -41,8 +41,6 @@ class TestOptionsWidget:
         ow = JuliaOptionsWidget(models)
         tool = self._make_tool(spine_toolbox_with_project, "julia")
         ow.tool = tool
-        ow._set_ui_at_work()
-        ow._set_ui_at_rest()
         # Check stackedWidget default page
         tool._options = {}
         with mock.patch(

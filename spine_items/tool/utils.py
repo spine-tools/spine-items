@@ -15,7 +15,6 @@
 from datetime import datetime
 from enum import Enum
 import glob
-import json
 import os.path
 from pathlib import Path
 import re
@@ -23,13 +22,7 @@ from typing import TypedDict
 from typing_extensions import NotRequired
 from spine_engine.logger_interface import LoggerInterface
 from spine_engine.project_item.project_item_resource import ProjectItemResource
-from spine_engine.utils.helpers import (
-    AppSettings,
-    custom_find_kernel_specs,
-    resolve_current_python_interpreter,
-    resolve_default_julia_executable,
-    resolve_julia_project,
-)
+from spine_engine.utils.helpers import resolve_current_python_interpreter
 
 
 class ShellOptions(Enum):
@@ -45,49 +38,6 @@ class OptionsDict(TypedDict):
     """Additional tool type specific options."""
 
     julia_sysimage: NotRequired[str]
-
-
-def get_julia_path_and_project(exec_settings: dict) -> list[str] | None:
-    """Returns path to Julia and --project=path/to/project in a list based on given execution settings.
-
-    Args:
-        exec_settings: Execution settings.
-
-    Returns:
-        E.g. ["path/to/julia", "--project=path/to/project/"] or None if kernel does not exist.
-    """
-    use_jupyter_console = exec_settings["use_jupyter_console"]
-    if use_jupyter_console:
-        kernel_name = exec_settings["kernel_spec_name"]
-        resource_dir = custom_find_kernel_specs().get(kernel_name)
-        if resource_dir is None:
-            return None
-        filepath = os.path.join(resource_dir, "kernel.json")
-        with open(filepath, "r") as fh:
-            try:
-                kernel_spec = json.load(fh)
-            except json.decoder.JSONDecodeError:
-                return None
-        julia = kernel_spec["argv"].pop(0)
-        project_arg = next((arg for arg in kernel_spec["argv"] if arg.startswith("--project=")), None)
-        project = "" if project_arg is None else project_arg.split("--project=")[1]
-        retval = [julia]
-        if project:
-            retval.append(f"--project={project}")
-        return retval
-    julia = exec_settings.get("executable")
-    if julia is None:
-        raise RuntimeError("'executable' key missing from Julia execution settings")
-    if julia == "":
-        julia = resolve_default_julia_executable()
-    project = exec_settings.get("project")
-    if project is None:
-        raise RuntimeError("'project' key missing from Julia execution settings")
-    if project == "":
-        retval = [julia]
-    else:
-        retval = [julia, f"--project={project}"]
-    return retval
 
 
 def flatten_file_path_duplicates(
@@ -272,7 +222,7 @@ def check_options(tooltype, current_options, logger, qsettings=None):
             current_options[key] = defaults[key]
     # Check python executable consistency
     # If default Python interpreter (in Settings->Tools) is not the current Python interpreter, selecting the
-    # current Python interpreter in Tool properties and executing doesn't work as expected.
+    # current Python interpreter in Tool properties and executing doesn't work as expected without the fix below.
     if tooltype == "python":
         if current_options["executable"] == "" and defaults["executable"] != "":
             current_options["executable"] = resolve_current_python_interpreter()

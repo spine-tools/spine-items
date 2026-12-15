@@ -21,8 +21,13 @@ from spine_engine.execution_managers.persistent_execution_manager import (
     PythonPersistentExecutionManager,
 )
 from spine_engine.execution_managers.process_execution_manager import ProcessExecutionManager
-from spine_engine.utils.helpers import resolve_conda_executable, resolve_gams_executable, resolve_python_interpreter
-from spine_items.tool.utils import ShellOptions, check_options, get_julia_path_and_project
+from spine_engine.utils.helpers import (
+    resolve_conda_executable,
+    resolve_gams_executable,
+    resolve_python_interpreter,
+    resolve_default_julia_executable
+)
+from spine_items.tool.utils import ShellOptions, check_options
 from spine_items.utils import escape_backward_slashes
 
 
@@ -145,26 +150,6 @@ class JuliaToolInstance(ToolInstance):
         super().__init__(tool_specification, basedir, settings, logger, owner)
         self._kill_completed_processes = kill_completed_processes
 
-    def prepare_sysimg_maker(self, julia_args, cmdline_args):
-        """Prepare this instance for creating a sysimage.
-
-        Args:
-            julia_args (list): First item is the path to Julia executable, the remaining items
-            are the initial args for Julia (ie. '--project=some/path')
-            cmdline_args (list): Tool and Tool Spec cmd line args for the Julia script
-
-        Returns:
-            bool: True if making a sysimage has been enabled, False otherwise
-        """
-        make_sysimage = self._settings.value("appSettings/makeSysImage", defaultValue="false")
-        if make_sysimage == "true":
-            if self.tool_specification.main_prgm:
-                julia_args.append(self.tool_specification.main_prgm)
-            julia_args += cmdline_args
-            self.exec_mngr = ProcessExecutionManager(self._logger, julia_args[0], julia_args[1:], workdir=self.basedir)
-            return True
-        return False
-
     def make_julia_commands(self, cmdline_args):
         """Returns a list of commands to execute in the Jupyter or in the Basic Console.
         Given cmdline_args (Tool and Tool Spec args) are embedded into the commands.
@@ -191,34 +176,21 @@ class JuliaToolInstance(ToolInstance):
         if sysimage_path == "":
             return None
         if sysimage_path != "" and not os.path.isfile(sysimage_path):
-            self._logger.msg_error.emit(f"Ignoring Sysimage <b>{sysimage_path}</b> because it does not exist")
+            self._logger.msg_error.emit(f"Ignoring sysimage <b>{sysimage_path}</b>. The file doesn't exist.")
             return None
         return f"--sysimage={sysimage_path}"
 
     def prepare(self, args):
         """See base class."""
-        options = check_options("julia", self.options, self._logger, self.tool_specification.qsettings)
-        exec_settings = {
-            "kernel_spec_name": options["kernel_spec_name"],
-            "env": options["env"],
-            "use_jupyter_console": options["use_jupyter_console"],
-            "executable": options["executable"],
-            "project": options["project"],
-        }
-        julia_args = get_julia_path_and_project(exec_settings)
-        if not julia_args:
-            k_name = exec_settings["kernel_spec_name"]
-            raise RuntimeError(f"Invalid kernel '{k_name}'. Missing resource dir or corrupted kernel.json.")
         cmdline_args = self.tool_specification.cmdline_args + args
-        if self.prepare_sysimg_maker(julia_args, cmdline_args):
-            return
+        options = check_options("julia", self.options, self._logger, self.tool_specification.qsettings)
         sysimage_arg = self.make_sysimage_arg()
         commands = self.make_julia_commands(cmdline_args)
-        if exec_settings["use_jupyter_console"]:
+        if options["use_jupyter_console"]:
             server_ip = "127.0.0.1"
             if self._settings.value("engineSettings/remoteExecutionEnabled", defaultValue="false") == "true":
                 server_ip = self._settings.value("engineSettings/remoteHost", "")
-            kernel_name = exec_settings["kernel_spec_name"]
+            kernel_name = options["kernel_spec_name"]
             extra_switches = [sysimage_arg] if sysimage_arg else None
             self.exec_mngr = KernelExecutionManager(
                 self._logger,
@@ -230,6 +202,15 @@ class JuliaToolInstance(ToolInstance):
                 server_ip=server_ip,
             )
             return
+        julia = options["executable"]
+        project = options["project"]
+        if julia == "":
+            julia = resolve_default_julia_executable()
+        if not julia:
+            raise RuntimeError("Julia not found in system Path.")
+        julia_args = [julia]
+        if project:
+            julia_args.append(f"--project={project}")
         if sysimage_arg:
             julia_args.append(sysimage_arg)
         alias = f"julia {' '.join([self.tool_specification.main_prgm, *cmdline_args])}"
@@ -324,14 +305,14 @@ class PythonToolInstance(ToolInstance):
                 conda_exe=conda_exe,
                 server_ip=server_ip,
             )
-        else:
-            interpreter = options["executable"]
-            python_exe = interpreter if interpreter else resolve_python_interpreter(self._settings)
-            commands = self.make_python_basic_console_commands(cmdline_args)
-            alias = f"python {' '.join([self.tool_specification.main_prgm] + cmdline_args)}"
-            self.exec_mngr = PythonPersistentExecutionManager(
-                self._logger, [python_exe], commands, alias, self._kill_completed_processes, self.owner.group_id
-            )
+            return
+        interpreter = options["executable"]
+        python_exe = interpreter if interpreter else resolve_python_interpreter(self._settings)
+        commands = self.make_python_basic_console_commands(cmdline_args)
+        alias = f"python {' '.join([self.tool_specification.main_prgm] + cmdline_args)}"
+        self.exec_mngr = PythonPersistentExecutionManager(
+            self._logger, [python_exe], commands, alias, self._kill_completed_processes, self.owner.group_id
+        )
 
     @staticmethod
     def _make_exec_code(fp, full_fp):

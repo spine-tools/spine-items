@@ -83,26 +83,16 @@ class TestToolInstance(unittest.TestCase):
     def test_julia_prepare_with_jupyter_console(self):
         # No cmd line args
         instance = self._make_julia_tool_instance(True)
-        with (
-            mock.patch("spine_items.tool.tool_instance.KernelExecutionManager") as mock_kem,
-            mock.patch("spine_items.tool.utils.custom_find_kernel_specs") as mock_find_kernel_specs,
-        ):
-            mock_find_kernel_specs.return_value = {"some_julia_kernel": Path(__file__).parent / "dummy_julia_kernel"}
+        with mock.patch("spine_items.tool.tool_instance.KernelExecutionManager") as mock_kem:
             instance.prepare([])
             mock_kem.assert_called_once()
-            mock_find_kernel_specs.assert_called_once()
             self.assertEqual(mock_kem.call_args[0][1], "some_julia_kernel")  # kernel_name
             self.assertEqual(mock_kem.call_args[0][2], ['cd("path/");', 'include("hello.jl")'])  # commands
         # With tool cmd line args
         instance = self._make_julia_tool_instance(True)
-        with (
-            mock.patch("spine_items.tool.tool_instance.KernelExecutionManager") as mock_kem,
-            mock.patch("spine_items.tool.utils.custom_find_kernel_specs") as mock_find_kernel_specs,
-        ):
-            mock_find_kernel_specs.return_value = {"some_julia_kernel": Path(__file__).parent / "dummy_julia_kernel"}
+        with mock.patch("spine_items.tool.tool_instance.KernelExecutionManager") as mock_kem:
             instance.prepare(["arg1", "arg2"])
             mock_kem.assert_called_once()
-            mock_find_kernel_specs.assert_called_once()
             self.assertEqual(mock_kem.call_args[0][1], "some_julia_kernel")
             self.assertEqual(
                 mock_kem.call_args[0][2],
@@ -110,14 +100,9 @@ class TestToolInstance(unittest.TestCase):
             )
         # With tool and tool spec cmd line args
         instance = self._make_julia_tool_instance(True, ["arg3"])
-        with (
-            mock.patch("spine_items.tool.tool_instance.KernelExecutionManager") as mock_kem,
-            mock.patch("spine_items.tool.utils.custom_find_kernel_specs") as mock_find_kernel_specs,
-        ):
-            mock_find_kernel_specs.return_value = {"some_julia_kernel": Path(__file__).parent / "dummy_julia_kernel"}
+        with mock.patch("spine_items.tool.tool_instance.KernelExecutionManager") as mock_kem:
             instance.prepare(["arg1", "arg2"])
             mock_kem.assert_called_once()
-            mock_find_kernel_specs.assert_called_once()
             self.assertEqual(mock_kem.call_args[0][1], "some_julia_kernel")
             self.assertEqual(
                 mock_kem.call_args[0][2],
@@ -131,7 +116,7 @@ class TestToolInstance(unittest.TestCase):
         with (
             mock.patch("spine_items.tool.tool_instance.JuliaPersistentExecutionManager") as mock_manager,
             mock.patch("os.path.isfile") as mock_isfile,
-            mock.patch("spine_items.tool.utils.resolve_default_julia_executable") as mock_resolve_julia,
+            mock.patch("spine_items.tool.tool_instance.resolve_default_julia_executable") as mock_resolve_julia,
         ):
             mock_isfile.return_value = True  # Make isfile() accept fake julia_sysimage path
             mock_manager.return_value = True
@@ -149,7 +134,7 @@ class TestToolInstance(unittest.TestCase):
         instance = self._make_julia_tool_instance(False)
         with (
             mock.patch("spine_items.tool.tool_instance.JuliaPersistentExecutionManager") as mock_manager,
-            mock.patch("spine_items.tool.utils.resolve_default_julia_executable") as mock_resolve_julia,
+            mock.patch("spine_items.tool.tool_instance.resolve_default_julia_executable") as mock_resolve_julia,
         ):
             mock_manager.return_value = True
             mock_resolve_julia.return_value = "path/to/julia"
@@ -166,7 +151,7 @@ class TestToolInstance(unittest.TestCase):
         instance = self._make_julia_tool_instance(False, ["arg3"])
         with (
             mock.patch("spine_items.tool.tool_instance.JuliaPersistentExecutionManager") as mock_manager,
-            mock.patch("spine_items.tool.utils.resolve_default_julia_executable") as mock_resolve_julia,
+            mock.patch("spine_items.tool.tool_instance.resolve_default_julia_executable") as mock_resolve_julia,
         ):
             mock_manager.return_value = True
             mock_resolve_julia.return_value = "path/to/julia"
@@ -179,30 +164,6 @@ class TestToolInstance(unittest.TestCase):
                 mock_manager.call_args[0][2],
             )
             self.assertEqual("julia hello.jl arg3 arg1 arg2", mock_manager.call_args[0][3])  # alias
-
-    def test_prepare_sysimg_maker(self):
-        instance = self._make_julia_tool_instance(False)
-        instance._settings = FakeQSettings()
-        with (
-            mock.patch("spine_items.tool.tool_instance.ProcessExecutionManager") as mock_pem,
-            mock.patch("spine_items.tool.utils.resolve_default_julia_executable") as mock_resolve_julia,
-        ):
-            mock_resolve_julia.return_value = "path/to/julia"
-            instance.prepare([])
-            mock_pem.assert_called_once()
-            mock_resolve_julia.assert_called()
-            self.assertEqual("path/to/julia", mock_pem.call_args[0][1])  # Julia exe
-            self.assertEqual(["hello.jl"], mock_pem.call_args[0][2])  # script
-            self.assertEqual("path/", mock_pem.call_args[1]["workdir"])  # workdir
-        instance.terminate_instance()  # Increase coverage
-
-    def test_julia_prepare_with_invalid_kernel(self):
-        instance = self._make_julia_tool_instance(True)
-        with self.assertRaises(RuntimeError):
-            instance.prepare([])
-        self.assertEqual(None, instance.exec_mngr)
-        self.assertEqual(False, instance.is_running())
-        instance.terminate_instance()  # Cover terminate_instance()
 
     def test_gams_prepare_with_cmd_line_arguments(self):
         # No cmd line args
