@@ -32,6 +32,7 @@ from spine_items.tool.utils import (
 from spinetoolbox.config import JULIA_TOOL_EXECUTION_MODES, PYTHON_TOOL_EXECUTION_MODES
 from spinetoolbox.helpers import (
     SealCommand,
+    configure_long_text_comboboxes,
     get_current_item,
     get_current_item_data,
     get_open_file_name_in_last_dir,
@@ -41,7 +42,6 @@ from spinetoolbox.helpers import (
     select_and_add_julia_project,
     select_and_add_python_interpreter,
     set_combobox_item_invalid_property,
-    configure_long_text_comboboxes,
 )
 from spinetoolbox.widgets.custom_menus import JuliaContextMenu, PythonContextMenu
 from spinetoolbox.widgets.custom_qwidgets import ComboListView
