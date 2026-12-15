@@ -75,36 +75,9 @@
       </widget>
      </item>
      <item>
-      <widget class="QToolButton" name="toolButton_abort_sysimage">
-       <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Abort sysimage creation&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-       </property>
-       <property name="text">
-        <string>...</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QToolButton" name="toolButton_new_sysimage">
-       <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;New Julia sysimage&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-       </property>
-       <property name="text">
-        <string>...</string>
-       </property>
-       <property name="icon">
-        <iconset resource="../../ui/resources/resources_icons.qrc">
-         <normaloff>:/icons/file.svg</normaloff>:/icons/file.svg</iconset>
-       </property>
-       <property name="toolButtonStyle">
-        <enum>Qt::ToolButtonStyle::ToolButtonIconOnly</enum>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QToolButton" name="toolButton_open_sysimage">
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Open Julia sysimage&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Opens a file browser for selecting a path to a Julia sysimage&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="text">
         <string>...</string>
@@ -284,8 +257,6 @@
  </customwidgets>
  <tabstops>
   <tabstop>lineEdit_sysimage</tabstop>
-  <tabstop>toolButton_abort_sysimage</tabstop>
-  <tabstop>toolButton_new_sysimage</tabstop>
   <tabstop>toolButton_open_sysimage</tabstop>
   <tabstop>comboBox_julia_execution_method</tabstop>
   <tabstop>comboBox_executable</tabstop>

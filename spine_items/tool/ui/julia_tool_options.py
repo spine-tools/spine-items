@@ -66,25 +66,11 @@ class Ui_Form(object):
 
         self.horizontalLayout_3.addWidget(self.lineEdit_sysimage)
 
-        self.toolButton_abort_sysimage = QToolButton(Form)
-        self.toolButton_abort_sysimage.setObjectName(u"toolButton_abort_sysimage")
-
-        self.horizontalLayout_3.addWidget(self.toolButton_abort_sysimage)
-
-        self.toolButton_new_sysimage = QToolButton(Form)
-        self.toolButton_new_sysimage.setObjectName(u"toolButton_new_sysimage")
-        icon = QIcon()
-        icon.addFile(u":/icons/file.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
-        self.toolButton_new_sysimage.setIcon(icon)
-        self.toolButton_new_sysimage.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
-
-        self.horizontalLayout_3.addWidget(self.toolButton_new_sysimage)
-
         self.toolButton_open_sysimage = QToolButton(Form)
         self.toolButton_open_sysimage.setObjectName(u"toolButton_open_sysimage")
-        icon1 = QIcon()
-        icon1.addFile(u":/icons/folder-open-solid.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
-        self.toolButton_open_sysimage.setIcon(icon1)
+        icon = QIcon()
+        icon.addFile(u":/icons/folder-open-solid.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.toolButton_open_sysimage.setIcon(icon)
 
         self.horizontalLayout_3.addWidget(self.toolButton_open_sysimage)
 
@@ -145,9 +131,9 @@ class Ui_Form(object):
 
         self.toolButton_browse_julia = QToolButton(self.page_1)
         self.toolButton_browse_julia.setObjectName(u"toolButton_browse_julia")
-        icon2 = QIcon()
-        icon2.addFile(u":/icons/item_icons/julia-logo.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
-        self.toolButton_browse_julia.setIcon(icon2)
+        icon1 = QIcon()
+        icon1.addFile(u":/icons/item_icons/julia-logo.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.toolButton_browse_julia.setIcon(icon1)
 
         self.horizontalLayout_2.addWidget(self.toolButton_browse_julia)
 
@@ -167,9 +153,9 @@ class Ui_Form(object):
 
         self.toolButton_browse_julia_project = QToolButton(self.page_1)
         self.toolButton_browse_julia_project.setObjectName(u"toolButton_browse_julia_project")
-        icon3 = QIcon()
-        icon3.addFile(u":/icons/folder.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
-        self.toolButton_browse_julia_project.setIcon(icon3)
+        icon2 = QIcon()
+        icon2.addFile(u":/icons/folder.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.toolButton_browse_julia_project.setIcon(icon2)
 
         self.horizontalLayout_4.addWidget(self.toolButton_browse_julia_project)
 
@@ -205,9 +191,7 @@ class Ui_Form(object):
 
         self.verticalLayout_4.addWidget(self.line)
 
-        QWidget.setTabOrder(self.lineEdit_sysimage, self.toolButton_abort_sysimage)
-        QWidget.setTabOrder(self.toolButton_abort_sysimage, self.toolButton_new_sysimage)
-        QWidget.setTabOrder(self.toolButton_new_sysimage, self.toolButton_open_sysimage)
+        QWidget.setTabOrder(self.lineEdit_sysimage, self.toolButton_open_sysimage)
         QWidget.setTabOrder(self.toolButton_open_sysimage, self.comboBox_julia_execution_method)
         QWidget.setTabOrder(self.comboBox_julia_execution_method, self.comboBox_executable)
         QWidget.setTabOrder(self.comboBox_executable, self.toolButton_browse_julia)
@@ -226,15 +210,7 @@ class Ui_Form(object):
     def retranslateUi(self, Form):
         self.label_sysimage.setText(QCoreApplication.translate("Form", u"Sysimage:", None))
 #if QT_CONFIG(tooltip)
-        self.toolButton_abort_sysimage.setToolTip(QCoreApplication.translate("Form", u"<html><head/><body><p>Abort sysimage creation</p></body></html>", None))
-#endif // QT_CONFIG(tooltip)
-        self.toolButton_abort_sysimage.setText(QCoreApplication.translate("Form", u"...", None))
-#if QT_CONFIG(tooltip)
-        self.toolButton_new_sysimage.setToolTip(QCoreApplication.translate("Form", u"<html><head/><body><p>New Julia sysimage</p></body></html>", None))
-#endif // QT_CONFIG(tooltip)
-        self.toolButton_new_sysimage.setText(QCoreApplication.translate("Form", u"...", None))
-#if QT_CONFIG(tooltip)
-        self.toolButton_open_sysimage.setToolTip(QCoreApplication.translate("Form", u"<html><head/><body><p>Open Julia sysimage</p></body></html>", None))
+        self.toolButton_open_sysimage.setToolTip(QCoreApplication.translate("Form", u"<html><head/><body><p>Opens a file browser for selecting a path to a Julia sysimage</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
         self.toolButton_open_sysimage.setText(QCoreApplication.translate("Form", u"...", None))
         self.label.setText(QCoreApplication.translate("Form", u"Execution method", None))
