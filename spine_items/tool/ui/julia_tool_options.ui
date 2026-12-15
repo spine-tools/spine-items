@@ -172,7 +172,7 @@
           <number>0</number>
          </property>
          <item>
-          <widget class="ElideLeftComboBox" name="comboBox_executable">
+          <widget class="ElidedCombobox" name="comboBox_executable">
            <property name="contextMenuPolicy">
             <enum>Qt::ContextMenuPolicy::CustomContextMenu</enum>
            </property>
@@ -203,7 +203,7 @@
           <number>0</number>
          </property>
          <item>
-          <widget class="ElideLeftComboBox" name="comboBox_julia_project">
+          <widget class="ElidedCombobox" name="comboBox_julia_project">
            <property name="contextMenuPolicy">
             <enum>Qt::ContextMenuPolicy::CustomContextMenu</enum>
            </property>
@@ -230,7 +230,7 @@
      <widget class="QWidget" name="page_2">
       <layout class="QVBoxLayout" name="verticalLayout_3">
        <item>
-        <widget class="ElideLeftComboBox" name="comboBox_kernel_specs">
+        <widget class="ElidedCombobox" name="comboBox_kernel_specs">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
            <horstretch>0</horstretch>
@@ -272,14 +272,14 @@
  </widget>
  <customwidgets>
   <customwidget>
+   <class>ElidedCombobox</class>
+   <extends>QComboBox</extends>
+   <header>spinetoolbox/widgets/custom_combobox.h</header>
+  </customwidget>
+  <customwidget>
    <class>PropertyQLineEdit</class>
    <extends>QLineEdit</extends>
    <header>spinetoolbox/widgets/custom_qlineedits.h</header>
-  </customwidget>
-  <customwidget>
-   <class>ElideLeftComboBox</class>
-   <extends>QComboBox</extends>
-   <header>spinetoolbox/widgets/custom_combobox.h</header>
   </customwidget>
  </customwidgets>
  <tabstops>

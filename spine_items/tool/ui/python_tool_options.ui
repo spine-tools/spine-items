@@ -63,7 +63,7 @@
    <item>
     <widget class="QStackedWidget" name="stackedWidget_python_options">
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="page_0">
       <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -94,7 +94,7 @@
           <number>0</number>
          </property>
          <item>
-          <widget class="ElideLeftComboBox" name="comboBox_executable">
+          <widget class="ElidedCombobox" name="comboBox_executable">
            <property name="contextMenuPolicy">
             <enum>Qt::ContextMenuPolicy::CustomContextMenu</enum>
            </property>
@@ -121,7 +121,7 @@
      <widget class="QWidget" name="page_2">
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <item>
-        <widget class="ElideLeftComboBox" name="comboBox_kernel_specs">
+        <widget class="ElidedCombobox" name="comboBox_kernel_specs">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
            <horstretch>0</horstretch>
@@ -160,7 +160,7 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>ElideLeftComboBox</class>
+   <class>ElidedCombobox</class>
    <extends>QComboBox</extends>
    <header>spinetoolbox/widgets/custom_combobox.h</header>
   </customwidget>
